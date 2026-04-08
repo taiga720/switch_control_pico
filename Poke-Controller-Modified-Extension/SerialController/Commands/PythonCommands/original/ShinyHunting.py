@@ -5,27 +5,36 @@ from Commands.Keys import Button, Direction
 from Commands.PythonCommandBase import ImageProcPythonCommand
 import time
 import os
+import cv2
 
 class ShinyHunting(ImageProcPythonCommand):
     NAME = '色違い厳選'
+    count = 1
 
     def __init__(self, cam):
         super().__init__(cam)
+        # スクリーンショット保存ディレクトリを作成
+        self.screenshot_dir = 'Template/original/ShinyHunting/capture'
+        if not os.path.exists(self.screenshot_dir):
+            os.makedirs(self.screenshot_dir)
 
     def do(self):
         while True:
             # ポケモンと遭遇
             self.encounter()
 
+            if self.is_shiny():
+                return  # 色違いを見つけたら終了
+
             # Shinyかどうかをチェック
-            # if self.is_shiny():
-            #     print("Shiny found!")
-            #     self.notify("Shiny found!")
-            #     break
-            # else:
-                # リセット
-            while self.isContainTemplate('original/ShinyHunting/rugia.png', threshold=0.999, use_gray=False, show_value=True):
-                self.reset()
+            if self.isContainTemplate('original/ShinyHunting/rugia.png', threshold=0.9, use_gray=False, show_value=True):
+                if self.isContainTemplate('original/ShinyHunting/rugia.png', threshold=0.999, use_gray=True, show_value=True):
+                    # 通常色
+                    self.capture_screen("normal_%d" % self.count)
+                    self.reset()
+                else:
+                    self.capture_screen("shiny_%d" % self.count)
+                    return  # 色違いを見つけたら終了
 
     # 遭遇処理
     def encounter(self):
@@ -68,8 +77,8 @@ class ShinyHunting(ImageProcPythonCommand):
         self.holdEnd(Button.Y)
 
         # タイトル画面まで待つ
-        # while not self.isContainTemplate('original/ShinyHunting/title.png', 0.7):
-        #     self.wait(0.5)
+        while not self.isContainTemplate('original/ShinyHunting/title.png', 0.8):
+            self.wait(0.5)
         
         # 続きから始める
         # continue_template = self.get_filespec('original/ShinyHunting/continue.png', mode='t')
@@ -83,3 +92,19 @@ class ShinyHunting(ImageProcPythonCommand):
         # ゲーム画面まで6回Aボタンを押す
         # for _ in range(6):
         #     self.press(Button.A, wait=0.5)
+
+        self.count += 1
+        print("ゲームをリセットしました。%d回目の試行です。" %(self.count))
+    
+    # 画面キャプチャ処理
+    def capture_screen(self, label=""):
+        frame = self.camera.readFrame()
+        if frame is None or frame.size == 0:
+            print("Error: Could not capture frame from camera")
+            return
+        
+        # タイムスタンプ付きファイル名
+        filename = os.path.join(self.screenshot_dir, f"{label}.png")
+        
+        cv2.imwrite(filename, frame)
+        print(f"スクリーンショットを保存しました: {filename}")
