@@ -23,12 +23,13 @@ class ShinyHunting(ImageProcPythonCommand):
             # ポケモンと遭遇
             self.encounter()
 
+            # 星マークで色違いを判定
             if self.is_shiny():
                 return  # 色違いを見つけたら終了
 
             # Shinyかどうかをチェック
             if self.isContainTemplate('original/ShinyHunting/rugia.png', threshold=0.9, use_gray=False, show_value=True):
-                if self.isContainTemplate('original/ShinyHunting/rugia.png', threshold=0.999, use_gray=True, show_value=True):
+                if self.isContainTemplate('original/ShinyHunting/rugia.png', threshold=0.980, use_gray=False, show_value=True):
                     # 通常色
                     self.capture_screen("normal_%d" % self.count)
                     self.reset()
