@@ -21,7 +21,7 @@ scipy
 # 
 pygame
 paho-mqtt
-windows-capture-device-list
+windows-capture-device-list; platform_system == "Windows"
 gitpython
 plyer
 

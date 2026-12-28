@@ -1,6 +1,50 @@
-@rem ポケコン起動スクリプト
-@REM cd /d E:\dev\switch_control_pico\Poke-Controller-Modified-Extension\
-@REM python ./SerialController/PokeConUpdateChecker.py
-cd /d E:\dev\switch_control_pico\Poke-Controller-Modified-Extension\SerialController\
-py -3.12 Window.py
+@echo off
+setlocal
+
+set "PROJECT_ROOT=%~dp0"
+set "POKECON_DIR=%PROJECT_ROOT%Poke-Controller-Modified-Extension\SerialController"
+set "VENV_DIR=%POKECON_DIR%\.venv"
+set "VENV_PYTHON=%VENV_DIR%\Scripts\python.exe"
+set "REQUIREMENTS=%PROJECT_ROOT%Poke-Controller-Modified-Extension\requirements.txt"
+
+if not exist "%VENV_PYTHON%" (
+    py -3.12 -c "import sys" >nul 2>&1
+    if errorlevel 1 (
+        py -3 -c "import sys; raise SystemExit(sys.version_info < (3, 12))" >nul 2>&1
+        if errorlevel 1 (
+            echo Python 3.12 or newer is required. Install Python and try again.
+            pause
+            exit /b 1
+        )
+        py -3 -m venv "%VENV_DIR%"
+    ) else (
+        py -3.12 -m venv "%VENV_DIR%"
+    )
+    if errorlevel 1 (
+        echo Failed to create the PokeCon virtual environment.
+        pause
+        exit /b 1
+    )
+)
+
+"%VENV_PYTHON%" -c "import hashlib,pathlib,sys; req=pathlib.Path(r'%REQUIREMENTS%'); marker=pathlib.Path(r'%VENV_DIR%\requirements.sha256'); digest=hashlib.sha256(req.read_bytes()).hexdigest(); sys.exit(0 if marker.exists() and marker.read_text()==digest else 1)"
+if errorlevel 1 (
+    echo Installing or updating PokeCon dependencies in its virtual environment...
+    "%VENV_PYTHON%" -m pip install --retries 2 --timeout 15 -r "%REQUIREMENTS%"
+    if errorlevel 1 (
+        echo Dependency installation failed. Check your internet connection and requirements.
+        pause
+        exit /b 1
+    )
+    "%VENV_PYTHON%" -c "import hashlib,pathlib; req=pathlib.Path(r'%REQUIREMENTS%'); pathlib.Path(r'%VENV_DIR%\requirements.sha256').write_text(hashlib.sha256(req.read_bytes()).hexdigest())"
+    if errorlevel 1 (
+        echo Failed to save the dependency version marker.
+        pause
+        exit /b 1
+    )
+)
+
+cd /d "%POKECON_DIR%"
+"%VENV_PYTHON%" Window.py
+if errorlevel 1 echo PokeCon did not start successfully.
 pause

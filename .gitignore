@@ -1,3 +1,6 @@
 *.log
 *.png
 *.jpg
+__pycache__/
+*.py[cod]
+Poke-Controller-Modified-Extension/SerialController/.venv/

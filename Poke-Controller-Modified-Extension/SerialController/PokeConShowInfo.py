@@ -9,7 +9,7 @@ import tkinter.messagebox as tkmsg
 import tkinter.scrolledtext as st
 import platform
 import Constant
-import pkg_resources
+from importlib.metadata import PackageNotFoundError, version
 
 # ソースコードの見た目がよくないので、こっちで定義する。
 QUESTION_TITLE = """--------------------------質問をする際の注意事項--------------------------
@@ -168,10 +168,13 @@ class PokeConVersionCheck(object):
         with open("../requirements.txt", "r") as file:
             for line in file:
                 library_name = line.strip()
+                if not library_name or library_name.startswith("#"):
+                    continue
+                library_name = library_name.split(";", 1)[0].strip()
                 try:
-                    version = pkg_resources.get_distribution(library_name).version
-                    txt += f"{library_name}: {version}\n"
-                except pkg_resources.DistributionNotFound:
+                    library_version = version(library_name)
+                    txt += f"{library_name}: {library_version}\n"
+                except PackageNotFoundError:
                     txt += f"{library_name}: Not installed\n"
                 except Exception:
                     pass
