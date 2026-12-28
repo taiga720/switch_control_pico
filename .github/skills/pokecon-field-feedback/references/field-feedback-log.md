@@ -49,6 +49,33 @@ unless a user explicitly reports that result.
   progression → Lugia encounter and report any mismatch with its log or
   capture. Do not use a shiny candidate to test reset/recovery.
 
+## 2026-12-28 — Lugia shiny detection margin and capture history
+
+### User-observed feedback
+
+- After many resets without a shiny, the user asked whether one had been missed.
+
+### Evidence inspected
+
+- All 1,314 saved `normal_*` captures show the normal blue belly; no candidate
+  capture exists. Earlier captures had been overwritten because numbering
+  restarted at 1 on each launch.
+- A battle frame recolored with the FRLG shiny palette scored about 0.911,
+  only just above the previous 0.90 Lugia threshold. Falling below it would
+  have led to A presses during the battle.
+
+### Changes in `ShinyHunting.py`
+
+- Lugia threshold lowered to 0.80; a reset now also requires the blue belly
+  color. Pink belly or an unresolved result stops without a reset.
+- Captures have timestamped names; the encounter total is kept in
+  `capture/total_count.txt`.
+
+### Validation
+
+- Offline only: saved captures, a synthetic shiny, and simulated fades.
+- Hardware outcome: **実機確認待ち**. No real shiny frame has been tested.
+
 ## Entry template
 
 For future feedback, append an entry containing:
