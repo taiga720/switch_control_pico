@@ -39,6 +39,7 @@ class PokeController_Menubar(tk.Menu):
         self.camera = self.master.camera
         self.profile = self.master.profile
         self.cur_command = self.master.cur_command
+        self.remote = self.master.remote
 
         self.poke_treeview = None
         self.key_config = None
@@ -84,6 +85,7 @@ class PokeController_Menubar(tk.Menu):
         self.menu_command.add("command", command=self.OpenPokeHomeCoop, label="Pokemon Home 連携")
         self.menu_command.add("command", command=self.OpenKeyConfig, label="キーコンフィグ")
         self.menu_command.add("command", command=self.ResetWindowSize, label="画面サイズのリセット")
+        self.menu_command.add("command", command=self.remote.show_window, label="スマホから操作")
 
     # TODO: setup command_id_arg 'false' for menuitem.
 

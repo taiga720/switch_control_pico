@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>PokeCon リモート</title>
+<style>
+  :root { --bg:#f3f5f7; --card:#fff; --text:#17212b; --sub:#5a6875; --line:#d5dce2; --main:#17649b; --stop:#b3302b; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12181e; --card:#1c252d; --text:#e8edf1; --sub:#9dabb7; --line:#33404b; --main:#2b7db8; --stop:#c4453f; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; max-width:640px; padding:16px; background:var(--bg); color:var(--text);
+         font:16px/1.5 system-ui, sans-serif; }
+  #state { font-size:1.3rem; font-weight:700; }
+  #detail { color:var(--sub); overflow-wrap:anywhere; }
+  #screen { display:block; width:100%; aspect-ratio:16/9; margin:12px 0; background:#000; border-radius:8px; }
+  button { display:block; width:100%; min-height:56px; margin:0 0 10px; padding:10px 14px; font:inherit; font-weight:600;
+           border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); overflow-wrap:anywhere; }
+  button:disabled { opacity:.45; }
+  #stop { background:var(--stop); border-color:var(--stop); color:#fff; }
+  #error { color:var(--stop); font-weight:600; min-height:1.5em; }
+  pre { margin:0; padding:12px; max-height:40vh; overflow:auto; background:var(--card); border:1px solid var(--line);
+        border-radius:8px; font-size:.8rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<div id="state" role="status">接続中</div>
+<div id="detail"></div>
+<img id="screen" alt="Switchの画面">
+<div id="error" role="alert"></div>
+<button id="stop" disabled>停止</button>
+<div id="shortcuts"></div>
+<pre id="log"></pre>
+<script>
+const $ = id => document.getElementById(id);
+const LABELS = { idle:"待機中", running:"実行中", stopping:"停止処理中", error:"エラーで終了" };
+if (location.hash.length > 1) {
+  localStorage.setItem("pokecon-token", location.hash.slice(1));
+  history.replaceState(null, "", "/");
+}
+const token = localStorage.getItem("pokecon-token") || "";
+let busy = false, shortcutKey = "", frameUrl = "";
+
+async function api(path, options = {}) {
+  let response;
+  try {
+    response = await fetch(path, { ...options, headers:{ "X-Token":token }, signal:AbortSignal.timeout(8000) });
+  } catch {
+    throw new Error("PokeConに接続できません。");
+  }
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.error || `エラー (${response.status})`);
+  }
+  return response;
+}
+
+function render(status) {
+  const idle = status.state === "idle";
+  $("state").textContent = LABELS[status.state];
+  $("detail").textContent = status.serial ? status.command : "シリアルポート未接続";
+  $("stop").disabled = busy || !["running", "error"].includes(status.state);
+  $("stop").textContent = status.state === "error" ? "エラーを解除" : "停止";
+  const key = JSON.stringify(status.shortcuts);
+  if (key !== shortcutKey) {
+    shortcutKey = key;
+    $("shortcuts").replaceChildren(...status.shortcuts.map(({ num, name }) => {
+      const button = document.createElement("button");
+      const label = name.replace(/ \([^()]*\/[^()]*\)$/, "");
+      button.textContent = `開始: ${label}`;
+      button.onclick = () => confirm(`「${label}」を開始しますか？`) && send("/api/start", { num });
+      return button;
+    }));
+  }
+  for (const button of $("shortcuts").children) button.disabled = busy || !idle || !status.serial;
+  const log = $("log");
+  const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 30;
+  if (log.textContent !== status.log) {
+    log.textContent = status.log;
+    if (atBottom) log.scrollTop = log.scrollHeight;
+  }
+}
+
+async function refresh() {
+  try {
+    render(await (await api("/api/status")).json());
+    if ($("error").dataset.source === "refresh") $("error").textContent = "";
+  } catch (error) {
+    $("state").textContent = "未接続";
+    $("error").textContent = error.message;
+    $("error").dataset.source = "refresh";
+    $("stop").disabled = true;
+    for (const button of $("shortcuts").children) button.disabled = true;
+    return;
+  }
+  try {
+    const url = URL.createObjectURL(await (await api("/api/frame")).blob());
+    $("screen").src = url;
+    if (frameUrl) URL.revokeObjectURL(frameUrl);
+    frameUrl = url;
+  } catch {
+    $("screen").removeAttribute("src");
+  }
+}
+
+async function send(path, body) {
+  busy = true;
+  $("error").textContent = "";
+  for (const button of document.querySelectorAll("button")) button.disabled = true;
+  try {
+    await api(path, { method:"POST", body:JSON.stringify(body || {}) });
+  } catch (error) {
+    $("error").textContent = error.message;
+    $("error").dataset.source = "send";
+  }
+  busy = false;
+  await refresh();
+}
+
+$("stop").onclick = () => send("/api/stop");
+(async function loop() {
+  if (!document.hidden && !busy) await refresh();
+  setTimeout(loop, 1500);
+})();
+</script>
+</body>
+</html>

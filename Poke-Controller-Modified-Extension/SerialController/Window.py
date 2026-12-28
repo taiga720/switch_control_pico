@@ -34,6 +34,8 @@ from DiscordNotify import Discord_Notify
 from ExternalTools import SocketCommunications, MQTTCommunications
 from Menubar import PokeController_Menubar
 import PokeConLogger
+from ObsCamera import ObsCameraError, ensure_virtual_camera
+from RemoteControl import RemoteControl, log_buffer
 import Utility as util
 from Commands import McuCommandBase, PythonCommandBase, Sender
 from Commands.Keys import KeyPress, Button, Hat, Stick, Direction
@@ -1174,6 +1176,10 @@ class PokeControllerApp:
         # Output画面/Software-Controllerを再配置する
         self.replace_right_frame_widget()
 
+        # スマホのブラウザからの操作を受け付ける
+        self.remote = RemoteControl(self)
+        self.remote.start()
+
         self.menu = PokeController_Menubar(self)
         self.root.config(menu=self.menu)
 
@@ -1615,7 +1621,7 @@ class PokeControllerApp:
         commandindex = -1
         if commandtype in ["Python", "PYTHON", "python", "Py", "PY", "py"]:
             # ループを回してショートカットに割り当てられているpy_classのindexを探索する
-            for i, name in enumerate(self.py_cb["values"]):
+            for i, name in enumerate(self.py_cb_all):
                 if name == commandname:
                     commandindex = i
                     break
@@ -1640,7 +1646,7 @@ class PokeControllerApp:
             return True
         elif commandtype in ["Mcu", "MCU", "mcu"]:
             # ループを回してショートカットに割り当てられているmcu_classのindexを探索する
-            for i, name in enumerate(self.mcu_cb["values"]):
+            for i, name in enumerate(self.mcu_cb_all):
                 if name == commandname:
                     commandindex = i
                     break
@@ -1916,6 +1922,7 @@ class PokeControllerApp:
 
             self.settings.save()
 
+            self.remote.stop()
             self.camera.destroy()
             cv2.destroyAllWindows()
             self._logger.debug("Stop Poke Controller")
@@ -2140,6 +2147,7 @@ class StdoutRedirector(object):
         self.text_space = text_widget
 
     def write(self, string):
+        log_buffer.write(string)
         self.text_space.configure(state="normal")
         self.text_space.insert("end", string)
         self.text_space.see("end")
@@ -2165,6 +2173,14 @@ if __name__ == "__main__":
             "Warning",
             '"plyer" is not installed. Some notification functions are not available. We recommend installing with "pip install plyer".',
         )
+
+    try:
+        ensure_virtual_camera()
+    except ObsCameraError as error:
+        # スマホからの起動時は、PC側のダイアログで止めずにランチャーへエラーを返す。
+        if os.environ.get("POKECON_NO_PAUSE"):
+            sys.exit(str(error))
+        tkmsg.showwarning("OBS仮想カメラ", str(error))
 
     root = tk.Tk()
     app = PokeControllerApp(root, args.profile)

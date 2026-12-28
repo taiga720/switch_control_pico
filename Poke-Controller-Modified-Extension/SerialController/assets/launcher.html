@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>PokeCon 起動</title>
+<style>
+  :root { --bg:#f3f5f7; --card:#fff; --text:#17212b; --sub:#5a6875; --line:#d5dce2; --main:#17649b; --stop:#b3302b; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12181e; --card:#1c252d; --text:#e8edf1; --sub:#9dabb7; --line:#33404b; --main:#2b7db8; --stop:#e0706a; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; max-width:640px; padding:16px; background:var(--bg); color:var(--text);
+         font:16px/1.5 system-ui, sans-serif; }
+  #state { font-size:1.3rem; font-weight:700; }
+  #detail { color:var(--sub); margin-bottom:16px; }
+  button { display:block; width:100%; min-height:56px; padding:10px 14px; font:inherit; font-weight:600;
+           border:0; border-radius:8px; background:var(--main); color:#fff; }
+  button:disabled { opacity:.45; }
+  #error { color:var(--stop); font-weight:600; margin:12px 0; }
+  pre { padding:12px; background:var(--card); border:1px solid var(--line); border-radius:8px;
+        font-size:.8rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<div id="state" role="status">接続中</div>
+<div id="detail"></div>
+<button id="action" disabled>PokeConを起動</button>
+<div id="error" role="alert"></div>
+<pre id="log" hidden></pre>
+<script>
+const $ = id => document.getElementById(id);
+const LABELS = {
+  stopped:["PCは起動しています", "PokeConはまだ起動していません。"],
+  starting:["PokeConを起動しています", "準備ができると操作ページに移動します。"],
+  running:["PokeConは起動済みです", ""],
+  failed:["PokeConが異常終了しました", "ログを確認して、もう一度起動してください。"],
+};
+if (location.hash.length > 1) {
+  localStorage.setItem("pokecon-token", location.hash.slice(1));
+  history.replaceState(null, "", "/");
+}
+const token = localStorage.getItem("pokecon-token") || "";
+let state = "", busy = false, waiting = false, port = 0;
+
+async function api(path, method = "GET") {
+  let response;
+  try {
+    response = await fetch(path, { method, headers:{ "X-Token":token }, signal:AbortSignal.timeout(8000) });
+  } catch {
+    throw new Error("PCに接続できません。電源を入れた直後は、しばらくお待ちください。");
+  }
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.error || `エラー (${response.status})`);
+  return body;
+}
+
+function openRemote() {
+  location.href = `http://${location.hostname}:${port}/#${token}`;
+}
+
+function render(status) {
+  state = status.state;
+  port = status.port;
+  [$("state").textContent, $("detail").textContent] = LABELS[state];
+  $("action").textContent = state === "running" ? "操作ページを開く" : "PokeConを起動";
+  $("action").disabled = state === "starting";
+  $("log").hidden = !status.log;
+  $("log").textContent = status.log || "";
+  $("error").textContent = "";
+  if (state === "running" && waiting) openRemote();
+  waiting = state === "starting";
+}
+
+async function update(path, method) {
+  busy = true;
+  if (method === "POST") $("action").disabled = true;
+  try {
+    render(await api(path, method));
+  } catch (error) {
+    $("state").textContent = "未接続";
+    $("detail").textContent = "";
+    $("error").textContent = error.message;
+    $("action").disabled = true;
+  }
+  busy = false;
+}
+
+$("action").onclick = () => state === "running" ? openRemote() : update("/api/start", "POST");
+(async function loop() {
+  if (!document.hidden && !busy) await update("/api/status");
+  setTimeout(loop, 2000);
+})();
+</script>
+</body>
+</html>

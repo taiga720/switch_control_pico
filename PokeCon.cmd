@@ -13,7 +13,7 @@ if not exist "%VENV_PYTHON%" (
         py -3 -c "import sys; raise SystemExit(sys.version_info < (3, 12))" >nul 2>&1
         if errorlevel 1 (
             echo Python 3.12 or newer is required. Install Python and try again.
-            pause
+            if not defined POKECON_NO_PAUSE pause
             exit /b 1
         )
         py -3 -m venv "%VENV_DIR%"
@@ -22,7 +22,7 @@ if not exist "%VENV_PYTHON%" (
     )
     if errorlevel 1 (
         echo Failed to create the PokeCon virtual environment.
-        pause
+        if not defined POKECON_NO_PAUSE pause
         exit /b 1
     )
 )
@@ -33,18 +33,20 @@ if errorlevel 1 (
     "%VENV_PYTHON%" -m pip install --retries 2 --timeout 15 -r "%REQUIREMENTS%"
     if errorlevel 1 (
         echo Dependency installation failed. Check your internet connection and requirements.
-        pause
+        if not defined POKECON_NO_PAUSE pause
         exit /b 1
     )
     "%VENV_PYTHON%" -c "import hashlib,pathlib; req=pathlib.Path(r'%REQUIREMENTS%'); pathlib.Path(r'%VENV_DIR%\requirements.sha256').write_text(hashlib.sha256(req.read_bytes()).hexdigest())"
     if errorlevel 1 (
         echo Failed to save the dependency version marker.
-        pause
+        if not defined POKECON_NO_PAUSE pause
         exit /b 1
     )
 )
 
 cd /d "%POKECON_DIR%"
 "%VENV_PYTHON%" Window.py
-if errorlevel 1 echo PokeCon did not start successfully.
-pause
+set "EXIT_CODE=%errorlevel%"
+if not "%EXIT_CODE%"=="0" echo PokeCon did not start successfully.
+if not defined POKECON_NO_PAUSE pause
+exit /b %EXIT_CODE%

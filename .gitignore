@@ -5,3 +5,4 @@ __pycache__/
 *.py[cod]
 Poke-Controller-Modified-Extension/SerialController/.venv/
 Poke-Controller-Modified-Extension/SerialController/Template/original/ShinyHunting/capture/
+Poke-Controller-Modified-Extension/SerialController/profiles/*/remote_token.txt
