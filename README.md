@@ -37,7 +37,5 @@ QRコードのURLには操作用のトークンが含まれるため、他人に
 
 ### PCの電源オンからスマホだけで操作する
 
-スマホ操作の入口`E:\dev\phone_hub`を使います。入口で「PokeCon」を選ぶとランチャー(`Launcher.py`)が起動し、
-開いたページの「PokeConを起動」でPokeConを起動できます。準備とWoLでの使い方はphone_hubのREADMEを参照してください。
-
-事前に`PokeCon.cmd`を一度実行し、仮想環境を作成しておく必要があります。
+スマホ操作の入口`E:\dev\phone_hub`を使います。入口で「PokeCon」を選ぶと`PokeCon.cmd`が実行され、
+準備ができると操作ページが開きます。準備とWoLでの使い方はphone_hubのREADMEを参照してください。

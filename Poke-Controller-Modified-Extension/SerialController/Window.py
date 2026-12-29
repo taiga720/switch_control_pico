@@ -2177,7 +2177,7 @@ if __name__ == "__main__":
     try:
         ensure_virtual_camera()
     except ObsCameraError as error:
-        # スマホからの起動時は、PC側のダイアログで止めずにランチャーへエラーを返す。
+        # スマホからの起動時は、PC側のダイアログで止めずに入口 (phone_hub) へエラーを返す。
         if os.environ.get("POKECON_NO_PAUSE"):
             sys.exit(str(error))
         tkmsg.showwarning("OBS仮想カメラ", str(error))

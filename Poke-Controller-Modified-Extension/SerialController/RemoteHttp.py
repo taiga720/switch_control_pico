@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""スマホ操作用Webサーバーの共通部分 (PokeCon本体とランチャーで使用)。"""
+"""スマホ操作用Webサーバーの共通部分。"""
 from __future__ import annotations
 
 import hmac
 import json
 import os
 import secrets
-import socket
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from logging import getLogger
 
-LAUNCHER_PORT = 8764
 POKECON_PORT = 8765
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -31,14 +29,6 @@ def load_token(profile):
     with open(path, "w", encoding="utf-8") as file:
         file.write(token + "\n")
     return token
-
-
-def is_listening(port):
-    try:
-        with socket.create_connection(("127.0.0.1", port), timeout=0.3):
-            return True
-    except OSError:
-        return False
 
 
 class RemoteServer(ThreadingHTTPServer):

@@ -18,11 +18,9 @@ import cv2
 from Commands.PythonCommandBase import StopThread
 from RemoteHttp import (
     BASE_DIR,
-    LAUNCHER_PORT,
     POKECON_PORT,
     RemoteHandler,
     RemoteServer,
-    is_listening,
     load_token,
 )
 
@@ -102,11 +100,8 @@ class RemoteControl:
             addresses += socket.gethostbyname_ex(socket.gethostname())[2]
         except OSError:
             pass
-        # ランチャー (defaultプロファイル用) が待機中なら、PokeConの起動前から使えるそちらのページを案内する。
-        use_launcher = self.app.profile == "default" and is_listening(LAUNCHER_PORT)
-        port = LAUNCHER_PORT if use_launcher else self.port
         # トークンは#以降に置き、リクエストのURLに含まれないようにする。
-        return [f"http://{address}:{port}/#{self.token}" for address in dict.fromkeys(addresses)]
+        return [f"http://{address}:{self.port}/#{self.token}" for address in dict.fromkeys(addresses)]
 
     def show_window(self):
         if self._window is not None and self._window.winfo_exists():
