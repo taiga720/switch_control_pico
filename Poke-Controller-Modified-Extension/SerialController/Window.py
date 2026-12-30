@@ -30,8 +30,6 @@ from CommandLoader import CommandLoader
 from GuiAssets import CaptureArea, ControllerGUI
 from KeyConfig import PokeKeycon
 from Keyboard import SwitchKeyboardController
-from LineNotify import Line_Notify
-from DiscordNotify import Discord_Notify
 from ExternalTools import SocketCommunications, MQTTCommunications
 from Menubar import PokeController_Menubar
 import PokeConLogger
@@ -73,8 +71,6 @@ class PokeControllerApp:
 
         self.camera_dic = None
         self.obs_websocket_password = None
-        self.Line = None
-        self.Discord = None
 
         self.procon = None
 
@@ -113,14 +109,6 @@ class PokeControllerApp:
         self.open_capture_button.configure(image=self.open_folder_img)  # modified
         self.open_capture_button.grid(column="4", pady="5", row="0")
         self.open_capture_button.configure(command=self.OpenCaptureDir)
-        # self.line_button = ttk.Button(self.top_command_f)
-        # self.line_button.configure(text='Line')
-        # self.line_button.grid(column='5', padx='5', pady='5', row='0', sticky='ew')
-        # self.line_button.configure(command=self.sendLineImage)
-        self.discord_button = ttk.Button(self.top_command_f)
-        self.discord_button.configure(text="Discord")
-        self.discord_button.grid(column="5", padx="5", pady="5", row="0", sticky="ew")
-        self.discord_button.configure(command=self.sendDiscordImage)
         self.obs_virtual_camera_button = ttk.Button(self.top_command_f)
         self.obs_virtual_camera_button.configure(text="OBS Cam: Toggle", command=self.toggleObsVirtualCamera)
         self.obs_virtual_camera_button.grid(column="6", padx="5", pady="5", row="0", sticky="ew")
@@ -487,40 +475,6 @@ class PokeControllerApp:
         self.send_win_button.configure(command=self.sendWinNotfication)
         self.windows_notification_lf.configure(text="Windows Notification")
         self.windows_notification_lf.grid(column="0", padx="5", pady="5", row="0", sticky="ew")
-        self.line_notification_lf = ttk.Labelframe(self.notification_f)
-        self.line_notification_start_checkbox = ttk.Checkbutton(self.line_notification_lf)
-        self.is_line_notification_start = tk.BooleanVar()
-        self.line_notification_start_checkbox.configure(text="Start", variable=self.is_line_notification_start)
-        self.line_notification_start_checkbox.grid(column="0", padx="5", pady="5", row="0", sticky="ew")
-        self.line_notification_start_checkbox.configure(command=self.mode_change_notification)
-        self.line_notification_end_checkbox = ttk.Checkbutton(self.line_notification_lf)
-        self.is_line_notification_end = tk.BooleanVar()
-        self.line_notification_end_checkbox.configure(text="End", variable=self.is_line_notification_end)
-        self.line_notification_end_checkbox.grid(column="1", padx="5", pady="0", row="0", sticky="ew")
-        self.line_notification_end_checkbox.configure(command=self.mode_change_notification)
-        self.send_line_button = ttk.Button(self.line_notification_lf)
-        self.send_line_button.configure(text="Test")
-        self.send_line_button.grid(column="2", padx="5", pady="5", row="0", sticky="ew")
-        self.send_line_button.configure(command=self.sendLineImage)
-        self.line_notification_lf.configure(text="Line Notification")
-        self.line_notification_lf.grid(column="1", padx="5", pady="0", row="0", sticky="ew")
-        self.discord_notification_lf = ttk.Labelframe(self.notification_f)
-        self.discord_notification_start_checkbox = ttk.Checkbutton(self.discord_notification_lf)
-        self.is_discord_notification_start = tk.BooleanVar()
-        self.discord_notification_start_checkbox.configure(text="Start", variable=self.is_discord_notification_start)
-        self.discord_notification_start_checkbox.grid(column="0", padx="5", pady="5", row="0", sticky="ew")
-        self.discord_notification_start_checkbox.configure(command=self.mode_change_notification)
-        self.discord_notification_end_checkbox = ttk.Checkbutton(self.discord_notification_lf)
-        self.is_discord_notification_end = tk.BooleanVar()
-        self.discord_notification_end_checkbox.configure(text="End", variable=self.is_discord_notification_end)
-        self.discord_notification_end_checkbox.grid(column="1", padx="5", pady="0", row="0", sticky="ew")
-        self.discord_notification_end_checkbox.configure(command=self.mode_change_notification)
-        self.send_discord_button = ttk.Button(self.discord_notification_lf)
-        self.send_discord_button.configure(text="Test")
-        self.send_discord_button.grid(column="2", padx="5", pady="5", row="0", sticky="ew")
-        self.send_discord_button.configure(command=self.sendDiscordImage)
-        self.discord_notification_lf.configure(text="Discord Notification")
-        self.discord_notification_lf.grid(column="0", padx="5", pady="0", row="1", sticky="ew")
         self.notification_f.pack()
         self.controller_nb.add(self.notification_f, sticky="nsew", text="Notification")
         self.others_f = ttk.Frame(self.controller_nb)
@@ -728,8 +682,6 @@ class PokeControllerApp:
         self.open_capture_button_tooltip = ToolTip(
             self.open_capture_button, "スクリーンショット画像を保存するディレクトリを開きます"
         )
-        # self.line_button_tooltip = ToolTip(self.line_button, "現在のゲーム画像をLineに通知します")
-        self.discord_button_tooltip = ToolTip(self.discord_button, "現在のゲーム画像をDiscordに通知します")
         self.camera_id_label_tooltip = ToolTip(self.camera_id_label, "使用するキャプチャデバイスのIDを設定します")
         self.camera_id_entry_tooltip = ToolTip(self.camera_id_entry, "使用するキャプチャデバイスのID")
         self.reload_button_tooltip = ToolTip(
@@ -828,20 +780,6 @@ class PokeControllerApp:
             self.win_notification_end_checkbox, "自動化スクリプト実行終了時に通知をします"
         )
         self.send_win_button_tooltip = ToolTip(self.send_win_button, "通知機能でテストメッセージを送信します")
-        self.line_notification_start_checkbox_tooltip = ToolTip(
-            self.line_notification_start_checkbox, "自動化スクリプト実行開始時にLineで通知をします"
-        )
-        self.line_notification_end_checkbox_tooltip = ToolTip(
-            self.line_notification_end_checkbox, "自動化スクリプト実行終了時にLineで通知をします"
-        )
-        self.send_line_button_tooltip = ToolTip(self.send_line_button, "Lineでテストメッセージを送信します")
-        self.discord_notification_start_checkbox_tooltip = ToolTip(
-            self.discord_notification_start_checkbox, "自動化スクリプト実行開始時にDiscordで通知をします"
-        )
-        self.discord_notification_end_checkbox_tooltip = ToolTip(
-            self.discord_notification_end_checkbox, "自動化スクリプト実行終了時にDiscordで通知をします"
-        )
-        self.send_discord_button_tooltip = ToolTip(self.send_discord_button, "Discordでテストメッセージを送信します")
         self.area_size_scale_tooltip = ToolTip(
             self.area_size_scale, "output(#1)(上側)とoutput(#2)(下側)の比率を調整します"
         )
@@ -902,14 +840,6 @@ class PokeControllerApp:
         if profile != "default":
             setting_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "profiles", profile, "settings.ini")
             Settings.GuiSettings.SETTING_PATH = setting_path
-            line_token_path = os.path.join(
-                os.path.dirname(os.path.abspath(__file__)), "profiles", profile, "line_token.ini"
-            )
-            Line_Notify.LINE_TOKEN_PATH = line_token_path
-            discord_setting_path = os.path.join(
-                os.path.dirname(os.path.abspath(__file__)), "profiles", profile, "discord_token.ini"
-            )
-            Discord_Notify.DISCORD_SETTING_PATH = discord_setting_path
             token_path = os.path.join(
                 os.path.dirname(os.path.abspath(__file__)), "profiles", profile, "external_token.ini"
             )
@@ -965,10 +895,6 @@ class PokeControllerApp:
         }
         self.is_win_notification_start.set(self.settings.is_win_notification_start.get())
         self.is_win_notification_end.set(self.settings.is_win_notification_end.get())
-        self.is_line_notification_start.set(self.settings.is_line_notification_start.get())
-        self.is_line_notification_end.set(self.settings.is_line_notification_end.get())
-        self.is_discord_notification_start.set(self.settings.is_discord_notification_start.get())
-        self.is_discord_notification_end.set(self.settings.is_discord_notification_end.get())
         self.area_size.set(self.settings.area_size)
         self.stdout_destination.set(self.settings.stdout_destination)
         self.right_frame_widget_mode.set(self.settings.right_frame_widget_mode)
@@ -1305,27 +1231,6 @@ class PokeControllerApp:
         else:
             print('"plyer" is not installed.')
 
-    def sendLineImage(self):
-        def sendMessage(src):
-            try:
-                Line = Line_Notify()
-                Line.send_message("---Manual---", src, "token")
-            except Exception:
-                pass
-
-        src = self.camera.readFrame()
-        thread = threading.Thread(target=sendMessage, args=(src,))
-        thread.start()
-
-    def sendDiscordImage(self):
-        def sendMessage(src):
-            Discord = Discord_Notify()
-            Discord.send_message(notification_message="---Manual---", image=src)
-
-        src = self.camera.readFrame()
-        thread = threading.Thread(target=sendMessage, args=(src,))
-        thread.start()
-
     def OpenCommandDir(self):
         if self.command_nb.index("current") == 1:
             directory = os.path.join("Commands", "McuCommands")
@@ -1483,10 +1388,6 @@ class PokeControllerApp:
     def mode_change_notification(self, *event):
         Command.isWinNotStart = self.is_win_notification_start.get()
         Command.isWinNotEnd = self.is_win_notification_end.get()
-        Command.isLineNotStart = self.is_line_notification_start.get()
-        Command.isLineNotEnd = self.is_line_notification_end.get()
-        Command.isDiscordNotStart = self.is_discord_notification_start.get()
-        Command.isDiscordNotEnd = self.is_discord_notification_end.get()
 
     def change_buttons_position(self, *event):
         Command.pos_dialogue_buttons = self.pos_dialogue_buttons.get()
@@ -1944,10 +1845,6 @@ class PokeControllerApp:
             self.settings.command_name_dict["10"].set(self.shortcut_command_name[10])
             self.settings.is_win_notification_start.set(self.is_win_notification_start.get())
             self.settings.is_win_notification_end.set(self.is_win_notification_end.get())
-            self.settings.is_line_notification_start.set(self.is_line_notification_start.get())
-            self.settings.is_line_notification_end.set(self.is_line_notification_end.get())
-            self.settings.is_discord_notification_start.set(self.is_discord_notification_start.get())
-            self.settings.is_discord_notification_end.set(self.is_discord_notification_end.get())
             self.settings.area_size = self.area_size.get()
             self.settings.stdout_destination = self.stdout_destination.get()
             self.settings.right_frame_widget_mode = self.right_frame_widget_mode.get()

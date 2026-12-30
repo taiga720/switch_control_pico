@@ -39,7 +39,8 @@ def getClassesInModule(module):
 
 def getModuleNames(base_path):
     filenames = browseFileNames(path=base_path, ext=".py", name_only=False)
-    return [name[:-3].replace(os.sep, ".") for name in filenames]
+    module_names = [name[:-3].replace(os.sep, ".") for name in filenames]
+    return [name[:-9] if name.endswith(".__init__") else name for name in module_names]
 
 
 def importAllModules(base_path, mod_names=None):

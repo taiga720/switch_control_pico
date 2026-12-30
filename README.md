@@ -1,5 +1,29 @@
 # switch_control_pico
 
+## フォルダ構成
+
+```text
+.
+├─ PokeCon.cmd
+├─ Poke-Controller-Modified-Extension/
+│  ├─ Images/
+│  └─ SerialController/       PokeCon本体（起動時の作業フォルダー）
+│     ├─ Commands/
+│     │  ├─ McuCommands/      MCU向けコマンド
+│     │  └─ PythonCommands/   Python自動化コマンド
+│     │     └─ original/      旧コマンド（1コマンド1フォルダー）
+│     │        └─ ShinyHunting/ __init__.py と専用判定画像
+│     ├─ profiles/            設定・トークン（defaultを含む）
+│     ├─ assets/              GUI素材・スマホ操作ページ
+│     │  └─ templates/        共有画像認識テンプレート
+│     └─ db/                  ポケモン情報データ
+├─ .vscode/                   VS Codeの起動・デバッグ設定
+└─ .github/                   リポジトリ用スキル
+```
+
+`.venv`、`__pycache__`、`Captures`、`Controller_Log`、ログなどは実行時に使う生成物・データです。
+`SerialController`内の相対パスに依存するため、アプリ本体は現在の配置から移動しません。
+
 ## 動作の検証
 
 1. pythonでプログラムを作成する

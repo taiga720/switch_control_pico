@@ -37,10 +37,6 @@ class Command:
     isImage = False
     isWinNotStart = False
     isWinNotEnd = False
-    isLineNotStart = False
-    isLineNotEnd = False
-    isDiscordNotStart = False
-    isDiscordNotEnd = False
     app_name = ""
     cur_command_name = ""
     profilename = None

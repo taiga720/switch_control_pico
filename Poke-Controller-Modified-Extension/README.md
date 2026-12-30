@@ -63,7 +63,6 @@ Poke-Controllerの概要は[KawaSwitch](https://github.com/KawaSwitch)氏が開�
   - 前回の入力の保持や呼び出しが可能なダイアログ関数を追加
 - 通知機能の拡充
   - WindowsのNotificationによる通知機能を追加
-  - ~~Discord Webhookを用いた通知機能を追加~~(同様の機能が[Poke-Controller Modified](https://github.com/Moi-poke/Poke-Controller-Modified)に実装済み)
   - プログラムの開始および終了時に通知する機能を追加(ON/OFF可能)
 - UI刷新(設定画面のタブ化およびログ画面を2画面化)
   - ログ画面の2画面化に伴う機能の追加(サイズや標準出力先など)

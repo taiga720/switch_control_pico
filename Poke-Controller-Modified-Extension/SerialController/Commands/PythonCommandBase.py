@@ -24,8 +24,6 @@ except Exception:
 from Settings import GuiSettings
 from ImageProcessing import ImageProcessing, crop_image, getImage, opneImage
 
-from LineNotify import Line_Notify
-from DiscordNotify import Discord_Notify
 from Commands import CommandBase
 from Commands.Keys import KeyPress
 
@@ -57,11 +55,6 @@ class PythonCommand(CommandBase.Command):
         self.thread = None
         self.alive = True
         self.postProcess = None
-        try:
-            self.Line = Line_Notify()
-        except Exception:
-            self.Line = None
-        self.Discord = Discord_Notify()
 
     def pausedecorator(func):
         """
@@ -94,8 +87,6 @@ class PythonCommand(CommandBase.Command):
             "thread",
             "alive",
             "postProcess",
-            "Line",
-            "Discord",
             "_logger",
             "camera",
             "gui",
@@ -134,10 +125,6 @@ class PythonCommand(CommandBase.Command):
                         )
                     else:
                         print('"plyer" is not installed.')
-                if self.isLineNotStart:
-                    self.LINE_text(f"{self.app_name} (profile:{self.profilename})\n{self.cur_command_name} started.")
-                if self.isDiscordNotStart:
-                    self.discord_text(f"{self.app_name} (profile:{self.profilename})\n{self.cur_command_name} started.")
                 self.do()
                 self.finish()
         except StopThread:
@@ -152,10 +139,6 @@ class PythonCommand(CommandBase.Command):
                     )
                 else:
                     print('"plyer" is not installed.')
-            if self.isLineNotEnd:
-                self.LINE_text(f"{self.app_name} (profile:{self.profilename})\n{self.cur_command_name} finished.")
-            if self.isDiscordNotEnd:
-                self.discord_text(f"{self.app_name} (profile:{self.profilename})\n{self.cur_command_name} finished.")
         except Exception as e:
             if self.keys is None:
                 self.keys = KeyPress(ser)
@@ -177,7 +160,7 @@ class PythonCommand(CommandBase.Command):
         self.socket0.alive = True
         self.mqtt0.alive = True
         self.postProcess = postProcess
-        ImageProcPythonCommand.template_path_name = "./Template/"
+        ImageProcPythonCommand.template_path_name = "./assets/templates/"
         if not self.thread:
             self.thread = threading.Thread(target=self.do_safe, args=(ser,))
             self.thread.start()
@@ -319,31 +302,6 @@ class PythonCommand(CommandBase.Command):
                 self._logger.debug("COM Port " + str(GuiSettings().com_port.get()) + " connected successfully")
                 # self.keyPress = None (ここでNoneはNGなはず)
 
-    def LINE_text(self, txt: str, token: str = "token"):
-        # 送信
-        try:
-            self.Line.send_message(txt, token=token)
-        except Exception:
-            pass
-
-    def discord_text(self, content: str = "", index: int = 0, keys: str = "DISCORD_WEBHOOK"):
-        # webhook_urlのindex指定とkey設定
-        if index != 0 and keys == "DISCORD_WEBHOOK":
-            keys = f"DISCORD_WEBHOOK{index}"
-        elif index == 0 and keys != "DISCORD_WEBHOOK":
-            pass
-        elif index != 0 and keys != "DISCORD_WEBHOOK":
-            keys = f"DISCORD_WEBHOOK{index}"
-        else:
-            pass
-
-        # 送信
-        try:
-            self.Discord.send_message(notification_message=content, keys=keys)
-        except Exception:
-            pass
-
-
 def generateRandomCharacter(n: int):
     """
     指定数のランダムな文字列を生成する
@@ -399,7 +357,7 @@ def convertCv2Format(crop_fmt: int | str = "", crop: List[int] = []) -> Tuple(Li
 
 
 class ImageProcPythonCommand(PythonCommand):
-    template_path_name = "./Template/"
+    template_path_name = "./assets/templates/"
     capture_path_name = "./Captures/"
 
     def __init__(self, cam: Camera, gui: CaptureArea = None):
@@ -902,58 +860,3 @@ class ImageProcPythonCommand(PythonCommand):
         src = self.camera.readFrame()
 
         opneImage(src, crop=crop_cv2, title=title)
-
-    def LINE_image(self, txt: str, crop_fmt: int | str = "", crop: List[int] = [], token: str = "token"):
-        """
-        Lineにテキストと画像を通知します。
-        """
-        # crop_fmtに応じてcropの中身を並び替える
-        crop_cv2, _ = convertCv2Format(crop_fmt=crop_fmt, crop=crop)
-
-        # カメラの画像を取得
-        src = self.camera.readFrame()
-
-        # トリミング
-        cropped_image = crop_image(src, crop=crop_cv2)
-
-        # 送信
-        try:
-            self.Line.send_message(txt, cropped_image, token)
-        except Exception:
-            pass
-
-    def discord_image(
-        self,
-        content: str = "",
-        index: int = 0,
-        crop_fmt: int | str = "",
-        crop: List[int] = [],
-        keys: str | list = "DISCORD_WEBHOOK",
-    ):
-        """
-        Discordにテキストと画像を通知します。
-        """
-        # crop_fmtに応じてcropの中身を並び替える
-        crop_cv2, _ = convertCv2Format(crop_fmt=crop_fmt, crop=crop)
-
-        # カメラの画像を取得
-        src = self.camera.readFrame()
-
-        # トリミング
-        cropped_image = crop_image(src, crop=crop_cv2)
-
-        # webhook_urlのindex指定とkey設定
-        if index != 0 and keys == "DISCORD_WEBHOOK":
-            keys = f"DISCORD_WEBHOOK{index}"
-        elif index == 0 and keys != "DISCORD_WEBHOOK":
-            pass
-        elif index != 0 and keys != "DISCORD_WEBHOOK":
-            keys = f"DISCORD_WEBHOOK{index}"
-        else:
-            pass
-
-        # 送信
-        try:
-            self.Discord.send_message(notification_message=content, image=cropped_image, keys=keys)
-        except Exception:
-            pass

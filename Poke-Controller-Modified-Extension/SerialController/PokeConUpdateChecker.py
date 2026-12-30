@@ -93,8 +93,8 @@ if __name__ == "__main__":
             txt = (
                 "【注意1】\n"
                 "以下のディレクトリ内のファイルは更新されません。\n"
-                "・PythonCommands (Samplesディレクトリを除く)\n"
-                "・Template (Samplesディレクトリを除く)\n"
+                "・PythonCommands\n"
+                "・assets/templates\n"
                 "・Captures\n"
                 "・Controller_Log\n"
                 "・profiles\n"

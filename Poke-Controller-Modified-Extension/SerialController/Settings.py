@@ -87,30 +87,6 @@ class GuiSettings:
             )
         except Exception:
             self.is_win_notification_end = tk.BooleanVar(value=False)
-        try:
-            self.is_line_notification_start = tk.BooleanVar(
-                value=self.setting["Notification"].getboolean("is_line_notification_start")
-            )
-        except Exception:
-            self.is_line_notification_start = tk.BooleanVar(value=False)
-        try:
-            self.is_line_notification_end = tk.BooleanVar(
-                value=self.setting["Notification"].getboolean("is_line_notification_end")
-            )
-        except Exception:
-            self.is_line_notification_end = tk.BooleanVar(value=False)
-        try:
-            self.is_discord_notification_start = tk.BooleanVar(
-                value=self.setting["Notification"].getboolean("is_discord_notification_start")
-            )
-        except Exception:
-            self.is_discord_notification_start = tk.BooleanVar(value=False)
-        try:
-            self.is_discord_notification_end = tk.BooleanVar(
-                value=self.setting["Notification"].getboolean("is_discord_notification_end")
-            )
-        except Exception:
-            self.is_discord_notification_end = tk.BooleanVar(value=False)
         # Output Area用の設定
         self.area_size = self.setting["Output"]["area_size"]
         self.stdout_destination = self.setting["Output"]["stdout_destination"]
@@ -220,10 +196,6 @@ class GuiSettings:
         self.setting["Notification"] = {
             "is_win_notification_start": False,
             "is_win_notification_end": False,
-            "is_line_notification_start": False,
-            "is_line_notification_end": False,
-            "is_discord_notification_start": False,
-            "is_discord_notification_end": False,
         }
         self.setting["Output"] = {
             "area_size": "20",
@@ -290,10 +262,6 @@ class GuiSettings:
         self.setting["Notification"] = {
             "is_win_notification_start": self.is_win_notification_start.get(),
             "is_win_notification_end": self.is_win_notification_end.get(),
-            "is_line_notification_start": self.is_line_notification_start.get(),
-            "is_line_notification_end": self.is_line_notification_end.get(),
-            "is_discord_notification_start": self.is_discord_notification_start.get(),
-            "is_discord_notification_end": self.is_discord_notification_end.get(),
         }
 
         self.setting["Output"] = {
