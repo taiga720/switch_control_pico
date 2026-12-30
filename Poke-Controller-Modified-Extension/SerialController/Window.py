@@ -13,6 +13,7 @@ import subprocess
 import threading
 import tkinter.ttk as ttk
 import tkinter.messagebox as tkmsg
+import tkinter.simpledialog as tkdlg
 import Constant
 from serial.tools import list_ports
 from logging import getLogger, DEBUG, NullHandler
@@ -34,7 +35,13 @@ from DiscordNotify import Discord_Notify
 from ExternalTools import SocketCommunications, MQTTCommunications
 from Menubar import PokeController_Menubar
 import PokeConLogger
-from ObsCamera import ObsCameraError, ensure_virtual_camera
+from ObsCamera import (
+    ObsCameraAuthenticationRequired,
+    ObsCameraError,
+    ensure_virtual_camera,
+    stop_obs_if_started,
+    toggle_virtual_camera,
+)
 from RemoteControl import RemoteControl, log_buffer
 import Utility as util
 from Commands import McuCommandBase, PythonCommandBase, Sender
@@ -65,6 +72,7 @@ class PokeControllerApp:
         self.keyboard = None
 
         self.camera_dic = None
+        self.obs_websocket_password = None
         self.Line = None
         self.Discord = None
 
@@ -113,6 +121,9 @@ class PokeControllerApp:
         self.discord_button.configure(text="Discord")
         self.discord_button.grid(column="5", padx="5", pady="5", row="0", sticky="ew")
         self.discord_button.configure(command=self.sendDiscordImage)
+        self.obs_virtual_camera_button = ttk.Button(self.top_command_f)
+        self.obs_virtual_camera_button.configure(text="OBS Cam: Toggle", command=self.toggleObsVirtualCamera)
+        self.obs_virtual_camera_button.grid(column="6", padx="5", pady="5", row="0", sticky="ew")
         self.top_command_f.grid(column="0", row="0", sticky="w")
         self.top_command_f.grid_anchor("center")
         self.canvas_frame = ttk.Frame(self.camera_lf)
@@ -1188,6 +1199,29 @@ class PokeControllerApp:
     def openCamera(self):
         self.camera.openCamera(self.camera_id.get())
 
+    def toggleObsVirtualCamera(self):
+        password = self.obs_websocket_password
+        try:
+            active = toggle_virtual_camera(password)
+        except ObsCameraAuthenticationRequired:
+            password = tkdlg.askstring(
+                "OBS WebSocket認証", "OBS WebSocketのパスワードを入力してください:", show="*", parent=self.root
+            )
+            if password is None:
+                return
+            try:
+                active = toggle_virtual_camera(password)
+            except ObsCameraError as error:
+                tkmsg.showwarning("OBS仮想カメラ", str(error))
+                return
+            self.obs_websocket_password = password
+        except ObsCameraError as error:
+            tkmsg.showwarning("OBS仮想カメラ", str(error))
+            return
+
+        state = "ON" if active else "OFF"
+        self.obs_virtual_camera_button.configure(text=f"OBS Cam: {state}")
+
     def assignCamera(self, event):
         if platform.system() != "Linux":
             self.camera_name_fromDLL.set(self.camera_dic[self.camera_id.get()])
@@ -1924,6 +1958,10 @@ class PokeControllerApp:
 
             self.remote.stop()
             self.camera.destroy()
+            try:
+                stop_obs_if_started()
+            except ObsCameraError as error:
+                tkmsg.showwarning("OBS終了", str(error))
             cv2.destroyAllWindows()
             self._logger.debug("Stop Poke Controller")
             self.root.destroy()

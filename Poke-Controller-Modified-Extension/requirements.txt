@@ -24,6 +24,7 @@ paho-mqtt
 windows-capture-device-list; platform_system == "Windows"
 gitpython
 plyer
+websocket-client
 
 #
 # requirements not mentioned in the documents above:
